@@ -4,6 +4,12 @@ vcpkg_download_distfile(OPENSSL_COMPAT_PATCH
     SHA512 191cd0eca2928bfe3e19e138aa29fe2dff89354103ab796677c9f26498c97df772c71c0c955d7f184c9b10b26ca4ecc8e91a2fbe2e8d4fa7acc1004d2b40dd6c
 )
 
+vcpkg_download_distfile(RECORDER_PATCH
+    URLS "https://github.com/ZLMediaKit/ZLMediaKit/commit/ba877759da799bcc084e31562bb9c5d00295fd12.diff?full_index=1"
+    FILENAME "zlmediakit-cstdint-ba877759da799bcc084e31562bb9c5d00295fd12.patch"
+    SHA512 97a4ec57d8f8a5739778a557a5ee516dd4c71787871a9ed312d9a51dc466e746ba851800697dc7cc7912b5e12a604c1f64eedefaa7723626d366cf4d126f6372
+)
+
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO ZLMediaKit/ZLMediaKit
@@ -14,6 +20,13 @@ vcpkg_from_github(
         fix-dependency.patch
         fix-android.patch
         "${OPENSSL_COMPAT_PATCH}"
+        "${RECORDER_PATCH}"
+)
+
+vcpkg_download_distfile(CHRONO_PATCH
+    URLS "https://github.com/ZLMediaKit/ZLToolKit/commit/e1e68cd261849934a5a0dccf9b2778147ac6465e.diff?full_index=1"
+    FILENAME "zlmediakit-zltoolkit-chrono-e1e68cd261849934a5a0dccf9b2778147ac6465e.patch"
+    SHA512 f6536f2a67624b3bd16802164d2aeafd115566bd775dcbbe635a1d2e1a3267d2b67a7b8d7c12f91d588c20bc8dac490b9f3ae4a998d2a6f05e5f59222f037a81
 )
 
 vcpkg_from_github(
@@ -23,7 +36,7 @@ vcpkg_from_github(
     SHA512 2a0b834f072fbc64edc84f408050e2c992f8d59f2480c67a372cace17d49f21eb2f40587288481acc42118e94a5b7863043982680c3f56bdde3863f97ca69356
     HEAD_REF master
     PATCHES
-        add-include-chrono.patch #https://github.com/ZLMediaKit/ZLToolKit/pull/258
+        "${CHRONO_PATCH}"
 )
 
 file(REMOVE_RECURSE "${SOURCE_PATH}/3rdpart/ZLToolKit")
