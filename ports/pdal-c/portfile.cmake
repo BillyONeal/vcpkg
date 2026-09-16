@@ -4,6 +4,8 @@ vcpkg_from_github(
     REF "v${VERSION}"
     SHA512 19931945234341c18ff6264d65989e23fdc78e1072b1ebda8537aa677d93cd77689d809f7ceed8e815871c750fedf248be98c14cacc890626f5921f8854567b5
     HEAD_REF master
+    PATCHES
+        fix-missing-stdint.patch # https://github.com/PDAL/CAPI/pull/23
 )
 
 if(VCPKG_LIBRARY_LINKAGE STREQUAL "static")
