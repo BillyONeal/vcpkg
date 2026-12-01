@@ -54,6 +54,7 @@ vcpkg_cmake_configure(
         -DBUILD_TESTING=OFF
         -DOPENCL_HEADERS_BUILD_CXX_TESTS=OFF
         -DOPENCL_SDK_BUILD_SAMPLES=OFF
+        -DOPENCL_SDK_BUILD_CLINFO=OFF
 )
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(CONFIG_PATH "share/cmake/OpenCLHeaders" PACKAGE_NAME "OpenCLHeaders" DO_NOT_DELETE_PARENT_CONFIG_PATH)
