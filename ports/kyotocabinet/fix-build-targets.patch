@@ -1,0 +1,62 @@
+diff --git a/configure b/configure
+index 6447b39..52211e3 100644
+--- a/configure
++++ b/configure
+@@ -2127,14 +2127,8 @@ MYLIBRARYFILES="libkyotocabinet.a"
+ MYLIBOBJFILES="kcutil.o kcthread.o kcfile.o kccompress.o kccompare.o kcmap.o kcregex.o"
+ MYLIBOBJFILES="$MYLIBOBJFILES kcdb.o kcplantdb.o kcprotodb.o kcstashdb.o kccachedb.o"
+ MYLIBOBJFILES="$MYLIBOBJFILES kchashdb.o kcdirdb.o kctextdb.o kcpolydb.o kcdbext.o kclangc.o"
+-MYCOMMANDFILES="kcutiltest kcutilmgr kcprototest kcstashtest kccachetest kcgrasstest"
+-MYCOMMANDFILES="$MYCOMMANDFILES kchashtest kchashmgr kctreetest kctreemgr"
+-MYCOMMANDFILES="$MYCOMMANDFILES kcdirtest kcdirmgr kcforesttest kcforestmgr"
+-MYCOMMANDFILES="$MYCOMMANDFILES kcpolytest kcpolymgr kclangctest"
+-MYMAN1FILES="kcutiltest.1 kcutilmgr.1 kcprototest.1 kcstashtest.1 kccachetest.1 kcgrasstest.1"
+-MYMAN1FILES="$MYMAN1FILES kchashtest.1 kchashmgr.1 kctreetest.1 kctreemgr.1"
+-MYMAN1FILES="$MYMAN1FILES kcdirtest.1 kcdirmgr.1 kcforesttest.1 kcforestmgr.1"
+-MYMAN1FILES="$MYMAN1FILES kcpolytest.1 kcpolymgr.1 kclangctest.1"
++MYCOMMANDFILES="kcutilmgr kchashmgr kctreemgr kcdirmgr kcforestmgr kcpolymgr"
++MYMAN1FILES="kcutilmgr.1 kchashmgr.1 kctreemgr.1 kcdirmgr.1 kcforestmgr.1 kcpolymgr.1"
+ MYDOCUMENTFILES="COPYING FOSSEXCEPTION ChangeLog doc kyotocabinet.idl"
+ MYPCFILES="kyotocabinet.pc"
+ 
+@@ -2247,6 +2241,9 @@ if test "$enable_static" = "yes"
+ then
+   is_static="yes"
+   enables="$enables (static)"
++elif test "$enable_static" = "no"
++then
++  MYLIBRARYFILES=""
+ fi
+ 
+ # Disable shared object
+diff --git a/configure.in b/configure.in
+index 283cca8..ecef821 100644
+--- a/configure.in
++++ b/configure.in
+@@ -23,14 +23,8 @@ MYLIBRARYFILES="libkyotocabinet.a"
+ MYLIBOBJFILES="kcutil.o kcthread.o kcfile.o kccompress.o kccompare.o kcmap.o kcregex.o"
+ MYLIBOBJFILES="$MYLIBOBJFILES kcdb.o kcplantdb.o kcprotodb.o kcstashdb.o kccachedb.o"
+ MYLIBOBJFILES="$MYLIBOBJFILES kchashdb.o kcdirdb.o kctextdb.o kcpolydb.o kcdbext.o kclangc.o"
+-MYCOMMANDFILES="kcutiltest kcutilmgr kcprototest kcstashtest kccachetest kcgrasstest"
+-MYCOMMANDFILES="$MYCOMMANDFILES kchashtest kchashmgr kctreetest kctreemgr"
+-MYCOMMANDFILES="$MYCOMMANDFILES kcdirtest kcdirmgr kcforesttest kcforestmgr"
+-MYCOMMANDFILES="$MYCOMMANDFILES kcpolytest kcpolymgr kclangctest"
+-MYMAN1FILES="kcutiltest.1 kcutilmgr.1 kcprototest.1 kcstashtest.1 kccachetest.1 kcgrasstest.1"
+-MYMAN1FILES="$MYMAN1FILES kchashtest.1 kchashmgr.1 kctreetest.1 kctreemgr.1"
+-MYMAN1FILES="$MYMAN1FILES kcdirtest.1 kcdirmgr.1 kcforesttest.1 kcforestmgr.1"
+-MYMAN1FILES="$MYMAN1FILES kcpolytest.1 kcpolymgr.1 kclangctest.1"
++MYCOMMANDFILES="kcutilmgr kchashmgr kctreemgr kcdirmgr kcforestmgr kcpolymgr"
++MYMAN1FILES="kcutilmgr.1 kchashmgr.1 kctreemgr.1 kcdirmgr.1 kcforestmgr.1 kcpolymgr.1"
+ MYDOCUMENTFILES="COPYING FOSSEXCEPTION ChangeLog doc kyotocabinet.idl"
+ MYPCFILES="kyotocabinet.pc"
+ 
+@@ -125,6 +119,9 @@ if test "$enable_static" = "yes"
+ then
+   is_static="yes"
+   enables="$enables (static)"
++elif test "$enable_static" = "no"
++then
++  MYLIBRARYFILES=""
+ fi
+ 
+ # Disable shared object

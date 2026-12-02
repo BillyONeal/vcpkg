@@ -9,6 +9,7 @@ vcpkg_extract_source_archive(
     ARCHIVE "${ARCHIVE}"
     PATCHES
         fix-vcpkg-cross-linking.patch
+        fix-build-targets.patch
 )
 
 vcpkg_make_configure(
@@ -18,14 +19,18 @@ vcpkg_make_configure(
         --disable-opt
         --disable-lzo
         --disable-lzma
+        ac_cv_lib_regex_main=no
 )
 
 vcpkg_make_install()
 vcpkg_fixup_pkgconfig()
 vcpkg_copy_tool_dependencies("${CURRENT_PACKAGES_DIR}/tools/${PORT}/bin")
 
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/share")
+file(REMOVE_RECURSE
+    "${CURRENT_PACKAGES_DIR}/debug/include"
+    "${CURRENT_PACKAGES_DIR}/debug/share"
+    "${CURRENT_PACKAGES_DIR}/tools/${PORT}/debug"
+)
 
 vcpkg_install_copyright(FILE_LIST
     "${SOURCE_PATH}/COPYING"
