@@ -1,8 +1,18 @@
 diff --git a/CMakeLists.txt b/CMakeLists.txt
-index d3b4ec9..f3f1ddf 100644
+index d3b4ec9..be33470 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -222,9 +222,7 @@ target_sources(
+@@ -189,7 +189,8 @@ target_compile_definitions(
+         "VTZ_TZDATA_PATH_VARS=\"$<JOIN:${VTZ_TZDATA_PATH_VARS},\"$<COMMA>\">\""
+         "$<$<BOOL:${VTZ_CHECK_IN_TZDATA}>:VTZ_CHECK_IN_TZDATA>"
+         "$<$<BOOL:${VTZ_REQUIRE_TZDATA}>:VTZ_REQUIRE_TZDATA>"
+-        "vtz_EXPORTS"
++        "$<$<BOOL:${VTZ_BUILD_SHARED}>:vtz_EXPORTS>"
++        "$<$<NOT:$<BOOL:${VTZ_BUILD_SHARED}>>:VTZ_STATIC_DEFINE>"
+ )
+ target_link_libraries(
+     vtz_objects
+@@ -222,9 +223,7 @@ target_sources(
  
  set_target_properties(vtz PROPERTIES VERIFY_INTERFACE_HEADER_SETS ON)
  
