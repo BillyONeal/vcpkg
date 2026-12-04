@@ -1,0 +1,11 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+libdir=${exec_prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: YDLIDAR_SDK
+Description: SDK for YDLIDAR laser range scanners (LiDAR)
+Version: @YDLIDAR_SDK_VERSION@
+Cflags: -I${includedir} -I${includedir}/ydlidar_sdk -I${includedir}/ydlidar_sdk/src
+Libs: -L${libdir} -lydlidar_sdk
+Libs.private: @YDLIDAR_PC_LIBS_PRIVATE@

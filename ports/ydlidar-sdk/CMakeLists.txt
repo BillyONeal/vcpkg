@@ -24,7 +24,7 @@ file(GLOB YDLIDAR_SOURCES
 if(WIN32)
     file(GLOB YDLIDAR_PLATFORM_SOURCES core/serial/impl/windows/*.cpp)
 else()
-    file(GLOB YDLIDAR_PLATFORM_SOURCES core/serial/impl/unix/*.cpp core/serial/impl/unix/*.c)
+    file(GLOB YDLIDAR_PLATFORM_SOURCES core/serial/impl/unix/*.cpp)
 endif()
 
 add_library(ydlidar_sdk ${YDLIDAR_SOURCES} ${YDLIDAR_PLATFORM_SOURCES})
@@ -43,6 +43,7 @@ target_include_directories(ydlidar_sdk
         "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>"
         "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>"
         "$<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>"
+        "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>"
         "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/ydlidar_sdk>"
         "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/ydlidar_sdk/src>"
 )
@@ -50,11 +51,14 @@ target_include_directories(ydlidar_sdk
 if(WIN32)
     target_compile_definitions(ydlidar_sdk PRIVATE WIN32_LEAN_AND_MEAN NOMINMAX)
     target_link_libraries(ydlidar_sdk PUBLIC advapi32 winmm setupapi ws2_32)
+    set(YDLIDAR_PC_LIBS_PRIVATE "-ladvapi32 -lwinmm -lsetupapi -lws2_32")
 else()
     find_package(Threads REQUIRED)
     target_link_libraries(ydlidar_sdk PUBLIC Threads::Threads)
+    set(YDLIDAR_PC_LIBS_PRIVATE "-lpthread")
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         target_link_libraries(ydlidar_sdk PUBLIC rt)
+        string(APPEND YDLIDAR_PC_LIBS_PRIVATE " -lrt")
     endif()
 endif()
 
@@ -72,9 +76,17 @@ install(TARGETS ydlidar_sdk
 install(DIRECTORY core src
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/ydlidar_sdk"
     FILES_MATCHING PATTERN "*.h"
+    PATTERN "core/network" EXCLUDE
+    PATTERN "core/serial/impl" EXCLUDE
+    PATTERN "core/serial/common.h" EXCLUDE
 )
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/ydlidar_config.h"
     DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}/ydlidar_sdk"
+)
+
+configure_file(YDLIDAR_SDK.pc.in "${CMAKE_CURRENT_BINARY_DIR}/YDLIDAR_SDK.pc" @ONLY)
+install(FILES "${CMAKE_CURRENT_BINARY_DIR}/YDLIDAR_SDK.pc"
+    DESTINATION "${CMAKE_INSTALL_LIBDIR}/pkgconfig"
 )
 
 install(EXPORT unofficial-ydlidar-sdk-targets

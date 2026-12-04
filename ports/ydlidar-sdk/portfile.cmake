@@ -16,6 +16,7 @@ vcpkg_from_github(
 # install, no exported targets), so build the same sources with a replacement.
 file(COPY "${CMAKE_CURRENT_LIST_DIR}/CMakeLists.txt" DESTINATION "${SOURCE_PATH}")
 file(COPY "${CMAKE_CURRENT_LIST_DIR}/unofficial-ydlidar-sdk-config.cmake.in" DESTINATION "${SOURCE_PATH}")
+file(COPY "${CMAKE_CURRENT_LIST_DIR}/YDLIDAR_SDK.pc.in" DESTINATION "${SOURCE_PATH}")
 
 vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}"
@@ -25,11 +26,22 @@ vcpkg_cmake_configure(
 
 vcpkg_cmake_install()
 vcpkg_cmake_config_fixup(PACKAGE_NAME unofficial-ydlidar-sdk)
+vcpkg_fixup_pkgconfig()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
+
+file(GLOB_RECURSE installed_headers "${CURRENT_PACKAGES_DIR}/include/ydlidar_sdk/*.h")
+foreach(header IN LISTS installed_headers)
+    file(READ "${header}" content)
+    string(REGEX REPLACE "#include([ \t]+)([\"<])core/" "#include\\1\\2ydlidar_sdk/core/" updated_content "${content}")
+    if(NOT updated_content STREQUAL content)
+        file(WRITE "${header}" "${updated_content}")
+    endif()
+endforeach()
 
 vcpkg_install_copyright(FILE_LIST
     "${SOURCE_PATH}/LICENSE.txt"
     "${SOURCE_PATH}/core/network/SimpleSocket.h"
     "${SOURCE_PATH}/core/math/angles.h"
+    "${SOURCE_PATH}/src/GSLidarDriver.h"
 )
