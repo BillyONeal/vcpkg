@@ -4,6 +4,7 @@
   "description": "CwAPI2D is the Cadwork 2D plugin architecture in C++.",
   "homepage": "https://github.com/cwapi2d/cwapi2dcpp",
   "license": "MIT",
+  "supports": "windows & x64 & !uwp & !xbox",
   "dependencies": [
     {
       "name": "vcpkg-cmake",
