@@ -1,0 +1,46 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 49d3723..ab774f7 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -15,6 +15,7 @@ PROJECT(cuda-api-wrappers
+ find_package(CUDAToolkit 9.0 REQUIRED)
+ enable_language(CXX) # required for using Threads
+ find_package(Threads REQUIRED)
++find_package(optional-lite CONFIG REQUIRED)
+ include(CheckLibraryExists)
+ check_library_exists(m pow "" libm_exists)
+ if(libm_exists)
+@@ -64,7 +65,7 @@ foreach(wrapper_lib ${targets})
+ 	if(CAW_THROW_IN_DESTRUCTORS)
+ 		target_compile_definitions(${caw_lib} INTERFACE CAW_THROW_IN_DESTRUCTORS)
+ 	endif()
+-	target_link_libraries(${caw_lib} INTERFACE CUDA::cuda_driver)
++	target_link_libraries(${caw_lib} INTERFACE CUDA::cuda_driver nonstd::optional-lite)
+ 	string(REGEX MATCH "_static\$" static_suffix ${wrapper_lib})
+ 	target_link_libraries(${caw_lib} INTERFACE CUDA::cudart${static_suffix})
+ 
+diff --git a/cmake/cuda-api-wrappers-config.cmake b/cmake/cuda-api-wrappers-config.cmake
+index 9fb39d8..99b0823 100644
+--- a/cmake/cuda-api-wrappers-config.cmake
++++ b/cmake/cuda-api-wrappers-config.cmake
+@@ -4,6 +4,7 @@ enable_language(CXX)
+ set(CMAKE_THREAD_PREFER_PTHREAD TRUE)
+ find_dependency(Threads)
+ find_dependency(CUDAToolkit REQUIRED)
++find_dependency(optional-lite CONFIG)
+ 
+ if(CUDAToolkit_VERSION VERSION_GREATER_EQUAL 12.4)
+     foreach(tgt nvfatbin nvfatbin_static)
+diff --git a/src/cuda/api/detail/optional.hpp b/src/cuda/api/detail/optional.hpp
+index 722bfeb..26ba357 100644
+--- a/src/cuda/api/detail/optional.hpp
++++ b/src/cuda/api/detail/optional.hpp
+@@ -18,7 +18,7 @@ using std::nullopt;
+ using std::make_optional;
+ } // namespace cuda_
+ #else
+-#include "optional_lite.hpp"
++#include <nonstd/optional.hpp>
+ namespace cuda_ {
+ using nonstd::optional;
+ using nonstd::nullopt_t;
