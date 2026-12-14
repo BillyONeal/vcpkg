@@ -23,18 +23,11 @@ vcpkg_cmake_configure(
     SOURCE_PATH "${SOURCE_PATH}/test"
     OPTIONS
         "-DCMAKE_PROJECT_INCLUDE=${CURRENT_PORT_DIR}/vcpkg-tests.cmake"
-        "-DFEATURES=${FEATURES}"
 )
 
 set(ENV{MIMALLOC_VERBOSE} 1)
 set(ENV{MIMALLOC_SHOW_ERRORS} 1)
 
-vcpkg_cmake_install(ADD_BIN_TO_PATH)
-
-if(VCPKG_LIBRARY_LINKAGE STREQUAL "dynamic" OR NOT VCPKG_TARGET_IS_WINDOWS)
-    vcpkg_copy_tools(TOOL_NAMES pkgconfig-override-cxx AUTO_CLEAN)
-endif()
-
-file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug")
+vcpkg_cmake_build(ADD_BIN_TO_PATH)
 
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
