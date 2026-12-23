@@ -13,4 +13,7 @@ file(INSTALL "${SOURCE_PATH}/copacabana" DESTINATION "${CURRENT_PACKAGES_DIR}/sh
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/vcpkg-port-config.cmake"
              DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
 file(INSTALL "${CMAKE_CURRENT_LIST_DIR}/usage" DESTINATION "${CURRENT_PACKAGES_DIR}/share/${PORT}")
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
+vcpkg_install_copyright(
+    FILE_LIST "${SOURCE_PATH}/LICENSE"
+    COMMENT "The bundled copacabana/cmake/asset/github-corner.html.in contains GitHub Corners artwork by Tim Holman (MIT). The upstream release does not include the MIT notice; see https://github.com/tholman/github-corners/blob/d5f478877877dca5eb1d220ee1f93669443e306a/license.md."
+)
