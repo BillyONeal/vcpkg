@@ -5,6 +5,7 @@ vcpkg_from_github(
     SHA512 d2823c10a0eeffb7f47b0933db2543f5494be64e0a2029782f273df9be83c021a0e22054837ca06b57c2675404190d34d350cb01b8ba87a653522d9bf4aac794
     PATCHES
         cmake-library-only.patch
+        fix-pkgconfig-and-cmake.patch
 )
 
 string(COMPARE EQUAL "${VCPKG_LIBRARY_LINKAGE}" "static" BUILD_STATIC_LIBS)
