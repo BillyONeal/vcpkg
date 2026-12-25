@@ -1,0 +1,128 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 2e2a8b2..a6bcd6f 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -50,8 +50,8 @@
+ cmake_minimum_required(VERSION 3.15 FATAL_ERROR)
+ set(OPENXLSX_MAJOR_VERSION 0)
+ set(OPENXLSX_MINOR_VERSION 5)
+-set(OPENXLSX_MICRO_VERSION 2)
+-project(OpenXLSX VERSION 0.5.2 LANGUAGES CXX)
++set(OPENXLSX_MICRO_VERSION 3)
++project(OpenXLSX VERSION ${OPENXLSX_MAJOR_VERSION}.${OPENXLSX_MINOR_VERSION}.${OPENXLSX_MICRO_VERSION} LANGUAGES CXX)
+ 
+ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+ set(CMAKE_VISIBILITY_INLINES_HIDDEN YES)
+diff --git a/OpenXLSX/CMakeLists.txt b/OpenXLSX/CMakeLists.txt
+index be56a77..1b06a2c 100644
+--- a/OpenXLSX/CMakeLists.txt
++++ b/OpenXLSX/CMakeLists.txt
+@@ -48,7 +48,7 @@
+ # Preamble
+ #=======================================================================================================================
+ cmake_minimum_required(VERSION 3.15 FATAL_ERROR)
+-project(OpenXLSX.Library VERSION 0.5.2 LANGUAGES CXX)
++project(OpenXLSX.Library VERSION ${OpenXLSX_VERSION} LANGUAGES CXX)
+ set(CMAKE_DEBUG_POSTFIX d)
+ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
+ set(CMAKE_VISIBILITY_INLINES_HIDDEN YES)
+@@ -555,15 +555,27 @@ write_basic_package_version_file(
+ )
+ install(
+         FILES
+-        OpenXLSXConfig.cmake
++        "${CMAKE_CURRENT_BINARY_DIR}/OpenXLSX/OpenXLSXConfig.cmake"
+         "${CMAKE_CURRENT_BINARY_DIR}/OpenXLSX/OpenXLSXConfigVersion.cmake"
+         DESTINATION ${ConfigPackageLocation}
+ )
+ 
+ # Package configuration
++if(OPENXLSX_ENABLE_LIBZIP)
++    set(OPENXLSX_CONFIG_ZIP "find_dependency(LibZip CONFIG)")
++else()
++    set(OPENXLSX_CONFIG_ZIP "find_dependency(miniz CONFIG)")
++endif()
++if(OPENXLSX_ENABLE_NOWIDE)
++    if(OPENXLSX_NOWIDE_STANDALONE)
++        set(OPENXLSX_CONFIG_NOWIDE "find_dependency(nowide CONFIG)")
++    else()
++        set(OPENXLSX_CONFIG_NOWIDE "find_dependency(Boost CONFIG COMPONENTS nowide)")
++    endif()
++endif()
+ configure_file(OpenXLSXConfig.cmake
+         "${CMAKE_CURRENT_BINARY_DIR}/OpenXLSX/OpenXLSXConfig.cmake"
+-        COPYONLY
++        @ONLY
+         )
+ 
+ # Package export targets
+@@ -614,6 +626,24 @@ if(TARGET ${ZIP_LIBRARY_INSTALL_TARGET})
+     set(ZIP_LIBRARY_PKGCONFIG_FILE "${ZIP_LIBRARY}-OpenXLSX")
+ endif()
+ 
++set(OPENXLSX_PKGCONFIG_NOWIDE_SETTINGS "")
++if(OPENXLSX_ENABLE_NOWIDE AND OPENXLSX_LIBRARY_TYPE STREQUAL "STATIC" AND TARGET "${NOWIDE_ALIAS}")
++    get_target_property(OPENXLSX_NOWIDE_IMPORTED "${NOWIDE_ALIAS}" IMPORTED)
++    if(OPENXLSX_NOWIDE_IMPORTED)
++        get_target_property(OPENXLSX_NOWIDE_CONFIGS "${NOWIDE_ALIAS}" IMPORTED_CONFIGURATIONS)
++        foreach(config IN LISTS OPENXLSX_NOWIDE_CONFIGS)
++            get_target_property(OPENXLSX_NOWIDE_LOCATION "${NOWIDE_ALIAS}" "IMPORTED_LOCATION_${config}")
++            if(OPENXLSX_NOWIDE_LOCATION)
++                get_filename_component(OPENXLSX_NOWIDE_LIBRARY "${OPENXLSX_NOWIDE_LOCATION}" NAME_WE)
++                if(UNIX OR MINGW)
++                    string(REGEX REPLACE "^lib" "" OPENXLSX_NOWIDE_LIBRARY "${OPENXLSX_NOWIDE_LIBRARY}")
++                endif()
++                string(APPEND OPENXLSX_PKGCONFIG_NOWIDE_SETTINGS "set(PKG_CONFIG_NOWIDE_${config} \"-l${OPENXLSX_NOWIDE_LIBRARY}\")\n")
++            endif()
++        endforeach()
++    endif()
++endif()
++
+ file(WRITE "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/${OPENXLSX_LIBRARY_NAME}.pc.in"
+     "prefix=@CMAKE_INSTALL_PREFIX@\n"   # CMAKE_INSTALL_PREFIX is only authoritative at install stage
+     "exec_prefix=\${prefix}\n"
+@@ -626,8 +656,8 @@ file(WRITE "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/${OPENXLSX_LIBRARY_NAME}.pc.in"
+     "Version: ${PROJECT_VERSION}\n"
+     "Cflags: -I\"\${includedir}\"\n"
+     "Requires.private: ${PUGIXML_PKGCONFIG_FILE} >= 1.14 ${ZIP_LIBRARY_PKGCONFIG_FILE}\n"
+-    "Libs: -L\${libdir} ${OPENXLSX_PKGCONFIG_RPATH_EMISSION} -l${OPENXLSX_LIBRARY_NAME}\n"
+-    "Libs.private: \n")
++    "Libs: -L\${libdir} ${OPENXLSX_PKGCONFIG_RPATH_EMISSION} -l${OPENXLSX_LIBRARY_NAME}@PKG_CONFIG_LIBRARY_POSTFIX@\n"
++    "Libs.private: @PKG_CONFIG_NOWIDE@\n")
+ 
+ # Check if a miniz package config file needs to be created
+ set(ZIP_LIBRARY_PKGCONFIG_SHOULD_EXIST FALSE)
+@@ -659,6 +689,19 @@ file(WRITE "${CMAKE_LIBRARY_OUTPUT_DIRECTORY}/${OPENXLSX_LIBRARY_NAME}_pkg_confi
+     "set(INSTALL_STAGE_CMAKE_INSTALL_PREFIX \"\${CMAKE_INSTALL_PREFIX}\")\n"
+     "set(INSTALL_STAGE_CMAKE_INSTALL_LIBDIR \"${CMAKE_INSTALL_LIBDIR}\")\n"
+     "\n"
++    "set(PKG_CONFIG_LIBRARY_POSTFIX \"\")\n"
++    "if(CMAKE_INSTALL_CONFIG_NAME STREQUAL \"Debug\" OR (NOT CMAKE_INSTALL_CONFIG_NAME AND \"${CMAKE_BUILD_TYPE}\" STREQUAL \"Debug\"))\n"
++    "   set(PKG_CONFIG_LIBRARY_POSTFIX \"${CMAKE_DEBUG_POSTFIX}\")\n"
++    "endif()\n"
++    "set(PKG_CONFIG_NOWIDE \"\")\n"
++    "${OPENXLSX_PKGCONFIG_NOWIDE_SETTINGS}"
++    "string(TOUPPER \"\${CMAKE_INSTALL_CONFIG_NAME}\" _pkg_config_config)\n"
++    "if(DEFINED PKG_CONFIG_NOWIDE_\${_pkg_config_config})\n"
++    "   set(PKG_CONFIG_NOWIDE \"\${PKG_CONFIG_NOWIDE_\${_pkg_config_config}}\")\n"
++    "elseif(DEFINED PKG_CONFIG_NOWIDE_RELEASE)\n"
++    "   set(PKG_CONFIG_NOWIDE \"\${PKG_CONFIG_NOWIDE_RELEASE}\")\n"
++    "endif()\n"
++    "\n"
+     "if(IS_ABSOLUTE \"\${INSTALL_STAGE_CMAKE_INSTALL_LIBDIR}\")\n"
+     "   set(PKG_CONFIG_LIBDIR \"\${INSTALL_STAGE_CMAKE_INSTALL_LIBDIR}\")\n"
+     "else()\n"
+diff --git a/OpenXLSX/OpenXLSXConfig.cmake b/OpenXLSX/OpenXLSXConfig.cmake
+index fca7773..79fe221 100644
+--- a/OpenXLSX/OpenXLSXConfig.cmake
++++ b/OpenXLSX/OpenXLSXConfig.cmake
+@@ -44,4 +44,9 @@
+ #
+ #
+ 
++include(CMakeFindDependencyMacro)
++find_dependency(pugixml CONFIG)
++@OPENXLSX_CONFIG_ZIP@
++@OPENXLSX_CONFIG_NOWIDE@
++
+ include("${CMAKE_CURRENT_LIST_DIR}/OpenXLSXTargets.cmake")

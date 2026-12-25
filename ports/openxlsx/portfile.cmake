@@ -8,6 +8,8 @@ vcpkg_extract_source_archive(
     SOURCE_PATH
     ARCHIVE "${ARCHIVE}"
     SOURCE_BASE "${VERSION}"
+    PATCHES
+        fix-build-system.patch
 )
 
 vcpkg_cmake_configure(
@@ -28,55 +30,6 @@ vcpkg_cmake_install()
 vcpkg_copy_pdbs()
 vcpkg_cmake_config_fixup(CONFIG_PATH "lib/cmake/OpenXLSX")
 vcpkg_fixup_pkgconfig()
-
-set(cmake_config "${CURRENT_PACKAGES_DIR}/share/openxlsx/OpenXLSXConfig.cmake")
-vcpkg_replace_string("${cmake_config}"
-    "include(\"\${CMAKE_CURRENT_LIST_DIR}/OpenXLSXTargets.cmake\")"
-    "include(CMakeFindDependencyMacro)
-include(\"\${CMAKE_CURRENT_LIST_DIR}/OpenXLSXTargets.cmake\")
-get_target_property(_openxlsx_type OpenXLSX::OpenXLSX TYPE)
-if(_openxlsx_type STREQUAL \"STATIC_LIBRARY\")
-    find_dependency(pugixml CONFIG)
-    find_dependency(miniz CONFIG)
-    if(WIN32)
-        find_dependency(Boost CONFIG COMPONENTS nowide)
-    endif()
-endif()
-unset(_openxlsx_type)")
-
-# Upstream 0.5.3 still emits 0.5.2 in its package metadata.
-vcpkg_replace_string("${CURRENT_PACKAGES_DIR}/share/openxlsx/OpenXLSXConfigVersion.cmake"
-    "set\\(PACKAGE_VERSION \"[^\"]+\"\\)" "set(PACKAGE_VERSION \"${VERSION}\")"
-    REGEX IGNORE_UNCHANGED)
-
-foreach(config IN ITEMS release debug)
-    if(config STREQUAL "debug")
-        if(VCPKG_BUILD_TYPE)
-            continue()
-        endif()
-        set(libdir "debug/lib")
-        set(openxlsx_library "OpenXLSXd")
-    else()
-        set(libdir "lib")
-        set(openxlsx_library "OpenXLSX")
-    endif()
-    set(pkgconfig "${CURRENT_PACKAGES_DIR}/${libdir}/pkgconfig/OpenXLSX.pc")
-    vcpkg_replace_string("${pkgconfig}" "Version: [^\r\n]+" "Version: ${VERSION}"
-        REGEX IGNORE_UNCHANGED)
-    if(VCPKG_TARGET_IS_WINDOWS AND VCPKG_LIBRARY_LINKAGE STREQUAL "static")
-        # Boost's Windows library name depends on the toolset, runtime and configuration.
-        file(GLOB boost_nowide_libraries RELATIVE "${CURRENT_INSTALLED_DIR}/${libdir}"
-            "${CURRENT_INSTALLED_DIR}/${libdir}/boost_nowide*.lib")
-        list(LENGTH boost_nowide_libraries boost_nowide_count)
-        if(NOT boost_nowide_count EQUAL 1)
-            message(FATAL_ERROR "Expected one Boost nowide library in ${CURRENT_INSTALLED_DIR}/${libdir}, found: ${boost_nowide_libraries}")
-        endif()
-        list(GET boost_nowide_libraries 0 boost_nowide_library)
-        string(REGEX REPLACE "\\.lib$" "" boost_nowide_library "${boost_nowide_library}")
-        string(APPEND openxlsx_library " -l${boost_nowide_library}")
-    endif()
-    vcpkg_replace_string("${pkgconfig}" "-lOpenXLSX" "-l${openxlsx_library}" IGNORE_UNCHANGED)
-endforeach()
 
 file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/debug/include"
