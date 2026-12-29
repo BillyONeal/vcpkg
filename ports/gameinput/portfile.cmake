@@ -67,11 +67,15 @@ if(_installNuGet)
 
     file(INSTALL "${PACKAGE_PATH}/native/include/gameinput.h" DESTINATION "${CURRENT_PACKAGES_DIR}/include")
 
-    set(REDIST_BINS "${PACKAGE_PATH}/native/bin/${VCPKG_TARGET_ARCHITECTURE}/GameInputRedist.dll")
-    if(NOT VCPKG_TARGET_IS_XBOX)
+    if(VCPKG_TARGET_IS_XBOX)
+        set(REDIST_BINS "${PACKAGE_PATH}/native/bin/xbox/GameInputRedist.dll")
+    else()
         file(INSTALL "${PACKAGE_PATH}/redist/GameInputRedist.msi" DESTINATION "${CURRENT_PACKAGES_DIR}/tools")
 
-        list(APPEND REDIST_BINS "${PACKAGE_PATH}/native/bin/${VCPKG_TARGET_ARCHITECTURE}/GameInputRawInputProxy.exe")
+        set(REDIST_BINS
+            "${PACKAGE_PATH}/native/bin/${VCPKG_TARGET_ARCHITECTURE}/GameInputRedist.dll"
+            "${PACKAGE_PATH}/native/bin/${VCPKG_TARGET_ARCHITECTURE}/GameInputRawInputProxy.exe"
+        )
     endif()
 
     file(INSTALL ${REDIST_BINS} DESTINATION "${CURRENT_PACKAGES_DIR}/bin")

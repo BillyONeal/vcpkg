@@ -9,6 +9,7 @@ vcpkg_from_github(
     PATCHES
       fix-c-20-math.patch
       fix-gameinput-v4.patch
+      find-gameinput.patch
 )
 
 vcpkg_check_features(

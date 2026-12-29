@@ -8,8 +8,12 @@ set_target_properties(Microsoft::GameInput PROPERTIES
    IMPORTED_LOCATION                   "${_gameinput_root}/bin/GameInputRedist.dll"
    IMPORTED_IMPLIB                     "${_gameinput_root_lib}"
    INTERFACE_INCLUDE_DIRECTORIES       "${_gameinput_root}/include"
-   INTERFACE_RUNTIME_FILES             "${_gameinput_root}/bin/GameInputRawInputProxy.exe"
    IMPORTED_LINK_INTERFACE_LANGUAGES   "C")
+
+if(EXISTS "${_gameinput_root}/bin/GameInputRawInputProxy.exe")
+   set_target_properties(Microsoft::GameInput PROPERTIES
+      INTERFACE_RUNTIME_FILES "${_gameinput_root}/bin/GameInputRawInputProxy.exe")
+endif()
 
 unset(_gameinput_root_lib)
 unset(_gameinput_root)

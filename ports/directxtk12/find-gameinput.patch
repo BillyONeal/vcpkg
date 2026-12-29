@@ -1,0 +1,15 @@
+diff --git a/build/DirectXTK12-config.cmake.in b/build/DirectXTK12-config.cmake.in
+index f71a11f..da1cb1a 100644
+--- a/build/DirectXTK12-config.cmake.in
++++ b/build/DirectXTK12-config.cmake.in
+@@ -11,4 +11,10 @@ else()
+     find_package(directxmath CONFIG QUIET)
+ endif()
+ 
++set(_directxtk12_gameinput_found "@gameinput_FOUND@")
++if (_directxtk12_gameinput_found)
++    find_dependency(gameinput CONFIG)
++endif()
++unset(_directxtk12_gameinput_found)
++
+ check_required_components("@PROJECT_NAME@")
