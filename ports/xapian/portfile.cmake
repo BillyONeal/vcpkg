@@ -8,6 +8,7 @@ vcpkg_extract_source_archive(
     SOURCE_PATH
     ARCHIVE "${ARCHIVE}"
     PATCHES
+        attributes.diff # https://github.com/xapian/xapian/commit/9cca13bc1248f5bf6ab6309b8a7b9c4171a60ce8
         cmake-config.diff
         configure.diff
         msvc-no-debug.diff
