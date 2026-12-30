@@ -3,7 +3,7 @@ APR provides CMake targets whose names will start with the 'lib' prefix in share
   find_package(apr CONFIG REQUIRED)
 
   # Use the shared configuration
-  target_link_libraries(main PRIVATE apr::apr-1 apr::libaprapp-1)
+  target_link_libraries(main PRIVATE apr::libapr-1 apr::libaprapp-1)
 
   # Use the static configuration
   target_link_libraries(main PRIVATE apr::apr-1 apr::aprapp-1)
