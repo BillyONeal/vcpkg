@@ -33,4 +33,13 @@ file(REMOVE_RECURSE
     "${CURRENT_PACKAGES_DIR}/share/doc"
     "${CURRENT_PACKAGES_DIR}/share/man"
 )
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING.LESSER" "${SOURCE_PATH}/COPYING")
+vcpkg_install_copyright(
+    COMMENT "The compiled Huffman, WAVE, and PKWARE codecs include StormLib-derived code; their upstream attribution notices are preserved below. The upstream relicensing record is also included. The authoritative StormLib MIT license is https://github.com/ladislav-zezula/StormLib/blob/master/LICENSE; the libmpq release archive does not contain that license text."
+    FILE_LIST
+        "${SOURCE_PATH}/COPYING.LESSER"
+        "${SOURCE_PATH}/COPYING"
+        "${SOURCE_PATH}/src/mpq-huffman.h"
+        "${SOURCE_PATH}/src/mpq-wave.h"
+        "${SOURCE_PATH}/src/mpq-pkware.c"
+        "${SOURCE_PATH}/RELICENSING.md"
+)
