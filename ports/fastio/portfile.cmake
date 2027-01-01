@@ -16,4 +16,7 @@ vcpkg_cmake_install()
 
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/lib")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/license.txt")
+vcpkg_install_copyright(
+    FILE_LIST "${SOURCE_PATH}/license.txt"
+    COMMENT "The installed fast_io_crypto/hash/rapidhash.h adapts the MIT-licensed rapidhash by Nicolas De Carli. The upstream fast_io sources omit the rapidhash notice; see https://github.com/Nicoshev/rapidhash/blob/e04c9f35fa5a11c8c11de0f7cc1bdad38978d429/rapidhash.h."
+)
