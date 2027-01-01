@@ -28,4 +28,11 @@ foreach(dir IN LISTS stylesheet_dirs)
 endforeach()
 file(INSTALL "${SOURCE_PATH}/catalog.xml" "${SOURCE_PATH}/VERSION" "${SOURCE_PATH}/VERSION.xsl" DESTINATION "${destination}")
 
-vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/COPYING")
+vcpkg_install_copyright(
+    FILE_LIST
+        "${SOURCE_PATH}/COPYING"
+        "${SOURCE_PATH}/assembly/schema/assembly51b7.rnc"
+        "${SOURCE_PATH}/assembly/schema/docbook51b7.rnc"
+        "${SOURCE_PATH}/eclipse/eclipse3.xsl"
+    COMMENT "The eclipse/eclipse3.xsl stylesheet header contains the EPL-1.0 notice, but the upstream release does not include the full license text. See https://www.eclipse.org/legal/epl-v10.html."
+)
