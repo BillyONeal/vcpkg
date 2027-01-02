@@ -5,6 +5,7 @@
   "homepage": "https://github.com/felixguendling/cista",
   "license": "MIT",
   "dependencies": [
+    "fmt",
     {
       "name": "vcpkg-cmake",
       "host": true
